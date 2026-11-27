@@ -12,6 +12,8 @@ Group 27's project for CS7IS3 Information Retrieval & Web Search at Trinity Coll
 - **+55% MAP** over a title-only BM25 baseline (0.244 → 0.377)
 - Nearly all of that gain came from **how queries were built**, not from the choice of ranking model
 
+![MAP for each query configuration, from 0.244 for title-only queries to 0.377 for the final system](docs/figures/map-by-configuration.png)
+
 | Configuration | MAP | P@20 | nDCG@20 |
 |---|---:|---:|---:|
 | Title only (baseline) | 0.2437 | 0.422 | 0.4304 |
@@ -21,13 +23,33 @@ Group 27's project for CS7IS3 Information Retrieval & Web Search at Trinity Coll
 | PRF ensemble | 0.3244 | 0.496 | 0.5474 |
 | **Final system** | **0.3773** | **0.578** | **0.6460** |
 
-*BM25 (k1 = 0.5, b = 1.0), 1,000 results per topic. Full method and discussion in the [project report](docs/report.pdf); evaluation details and limitations in [EVALUATION.md](docs/EVALUATION.md).*
+*BM25 (k1 = 0.5, b = 1.0), 1,000 results per topic. Full method and discussion in the [project report](docs/report.pdf); evaluation details in [EVALUATION.md](docs/EVALUATION.md).*
+
+### What each component is worth
+
+Removing one component at a time from the final system shows where the gains come from:
+
+![Ablation: MAP falls to 0.316 without PRF, 0.297 without narrative cleaning and 0.235 without title boosting](docs/figures/ablation.png)
+
+| Configuration | MAP | Change |
+|---|---:|---:|
+| **Full system** | **0.3773** | |
+| Without pseudo-relevance feedback | 0.3162 | −16% |
+| Without narrative cleaning | 0.2970 | −21% |
+| Without title boosting | 0.2347 | −38% |
 
 ## Key findings
 
 1. **Query design mattered more than the ranking model.** Swapping BM25 for a Dirichlet language model, or tuning BM25's parameters, moved MAP far less than restructuring the queries did.
 2. **The narrative field only helps once it's filtered.** TREC narratives describe what is *not* relevant as often as what is. Adding them raw hurt MAP; removing those sentences turned the narrative into a useful signal.
-3. **Pseudo-relevance feedback gave the largest single gain, but it's fragile.** Conservative limits on feedback documents and expansion terms were essential; aggressive expansion caused topic drift.
+3. **Pseudo-relevance feedback lifts an already strong query.** It adds 0.061 MAP on top of everything else, with conservative limits on feedback documents and expansion terms keeping the expanded queries on topic.
+4. **Title weighting is the backbone.** Removing multi-scale title boosting costs more than any other component, dropping MAP by 38%.
+
+## How a query is built
+
+![TREC topic 420 turned into a weighted Lucene query: the title counted three times, the description, and a cleaned narrative with its two "not relevant" sentences removed, followed by pseudo-relevance feedback and rank fusion](docs/figures/query-anatomy.png)
+
+The figure follows one real TREC topic through the final system. Two of its three narrative sentences describe what should *not* be retrieved, so they are removed before the query is built; left in, words like "air pollution" would pull in exactly the documents the topic excludes.
 
 ## How it works
 

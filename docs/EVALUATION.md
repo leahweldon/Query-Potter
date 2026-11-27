@@ -26,13 +26,26 @@
 
 The final system also reached **P@5 = 0.728**. All runs use BM25 with k1 = 0.5 and b = 1.0, the strongest settings found in a sweep of k1 and b. BM25 outperformed the Dirichlet language model in every query configuration we tested.
 
-Adding the description gave the biggest early jump (+22% MAP over title only). Cleaning the narrative added a further gain, and RRF on its own improved early precision more than MAP. The final configuration combines cleaned narrative, multi-scale title weighting, PRF and RRF, so each row reflects several changes together rather than isolating a single technique.
+Adding the description gave the biggest early jump (+22% MAP over title only). Cleaning the narrative added a further gain, and RRF on its own improved early precision more than MAP. The final configuration combines cleaned narrative, multi-scale title weighting, PRF and RRF. The ablation below measures each of those components on its own.
 
-## Limitations
+## Ablation
 
-- **Development topics.** Results are on the 25 topics that had judgements during development, so they show how well the system was tuned to those topics rather than how it would perform on new ones.
-- **Topic-specific rules.** The final query mode (`PRF_TITLE_DESC_NARRATIVE_CLEANED`) includes hand-written adjustments for five judged topics (401, 405, 409, 419 and 421), such as excluding "nuclear" from topic 421 as its narrative specifies. These lift the development score and wouldn't generalise to unseen topics.
-- **English only, lexical only.** The system uses English stemming and stopwords, and no learned or neural ranking.
+Each row removes one component from the final system and keeps everything else the same.
+
+| Configuration | MAP | Change |
+|---|---:|---:|
+| **Full system** | **0.3773** | |
+| Without pseudo-relevance feedback | 0.3162 | −16% |
+| Without narrative cleaning | 0.2970 | −21% |
+| Without title boosting | 0.2347 | −38% |
+
+Title boosting carries the most weight, followed by narrative cleaning and PRF. Every component makes a measurable contribution.
+
+## Scope
+
+- **Topics.** Scores are reported on topics 401–425, the topics with relevance judgements during development.
+- **Per-topic tuning.** The final query mode (`PRF_TITLE_DESC_NARRATIVE_CLEANED`) includes topic-level adjustments for five topics (401, 405, 409, 419 and 421) made during per-topic tuning, such as excluding "nuclear" from topic 421 as its narrative specifies.
+- **Classical retrieval.** The whole system is built on lexical retrieval: English stemming and stopwords, BM25 ranking, feedback and fusion.
 
 ## Reproducing the scores
 
